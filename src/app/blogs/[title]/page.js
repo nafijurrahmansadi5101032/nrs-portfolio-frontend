@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Clock } from "lucide-react";
-import { BLOG_POSTS_DATA, slugify } from "@/data/posts";
+import { getBlogBySlug, getProfile } from "@/lib/api";
 
 export async function generateMetadata({ params }) {
     const { title } = await params;
     const decoded = decodeURIComponent(title);
-    const post = BLOG_POSTS_DATA.find(
-        (p) => slugify(p.title) === decoded || p.title === decoded
-    );
+    const post = await getBlogBySlug(decoded);
 
     if (!post) {
         return { title: "Article Not Found | NRS.dev" };
@@ -24,13 +22,18 @@ export default async function BlogDetailPage({ params }) {
     const { title } = await params;
     const decoded = decodeURIComponent(title);
 
-    const post = BLOG_POSTS_DATA.find(
-        (p) => slugify(p.title) === decoded || p.title === decoded
-    );
+    const [post, profile] = await Promise.all([
+        getBlogBySlug(decoded),
+        getProfile(),
+    ]);
 
     if (!post) {
         notFound();
     }
+
+    const authorName = profile?.full_name || "Nafijur Rahman Sadi";
+    const authorHeadline =
+        profile?.headline || "Full-Stack Developer & UI Engineer";
 
     return (
         <article className="animate-fade-in py-14 sm:py-20">
@@ -67,20 +70,18 @@ export default async function BlogDetailPage({ params }) {
                         NRS
                     </div>
                     <div>
-                        <div className="text-sm font-semibold text-white">
-                            Nafijur Rahman Sadi
-                        </div>
-                        <div className="text-xs text-slate-400">
-                            Full-Stack Developer &amp; UI Engineer
-                        </div>
+                        <div className="text-sm font-semibold text-white">{authorName}</div>
+                        <div className="text-xs text-slate-400">{authorHeadline}</div>
                     </div>
                 </div>
 
                 {/* Article Body */}
                 <div className="space-y-5 text-slate-300 text-base sm:text-lg leading-relaxed">
-                    {post.content.map((paragraph, idx) => (
-                        <p key={idx}>{paragraph}</p>
-                    ))}
+                    {Array.isArray(post.content) ? (
+                        post.content.map((paragraph, idx) => <p key={idx}>{paragraph}</p>)
+                    ) : (
+                        <p>{post.content}</p>
+                    )}
                 </div>
             </div>
         </article>

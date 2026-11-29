@@ -13,13 +13,106 @@ import {
   BookOpen,
   MapPin,
 } from "lucide-react";
-import { PROJECTS_DATA, slugify } from "@/data/projects";
-import { BLOG_POSTS_DATA } from "@/data/posts";
+import { getProfile, getServices, getProjects, getBlogs } from "@/lib/api";
 import HomeContactForm from "@/components/HomeContactForm";
 
-export default function HomePage() {
-  const featuredProjects = PROJECTS_DATA.filter((p) => p.featured).slice(0, 3);
-  const latestPosts = BLOG_POSTS_DATA.slice(0, 3);
+export default async function HomePage() {
+  const [profile, apiServices, projects, blogs] = await Promise.all([
+    getProfile(),
+    getServices(),
+    getProjects(),
+    getBlogs(),
+  ]);
+
+  const defaultServices = [
+    {
+      id: "default-1",
+      icon: "code",
+      title: "Full-Stack Web Development",
+      description:
+        "Production-grade SaaS platforms, dashboards, and web applications built with Next.js, React with SEO and speed baked in.",
+      features: [
+        "SSR & Edge Rendering",
+        "Role-Based Auth & Security",
+        "Payment & Webhook Flows",
+      ],
+    },
+    {
+      id: "default-2",
+      icon: "palette",
+      title: "UI/UX & Design Systems",
+      description:
+        "Accessible, responsive component libraries and interactive prototypes designed in Figma and translated cleanly into Tailwind CSS code.",
+      features: [
+        "Figma Wireframes & Tokens",
+        "WCAG Accessibility Compliance",
+        "Micro-Interactions & Motion",
+      ],
+    },
+    {
+      id: "default-3",
+      icon: "database",
+      title: "API & Database Architecture",
+      description:
+        "Scalable RESTful and GraphQL APIs paired with normalized relational schemas, indexing strategies, and automated CI/CD pipelines.",
+      features: [
+        "PostgreSQL & Oracle Modeling",
+        "Node.js & Django REST APIs",
+        "Dockerized Cloud Deployment",
+      ],
+    },
+  ];
+
+  const services = apiServices.length > 0 ? apiServices : defaultServices;
+
+  const serviceThemes = {
+    code: {
+      cardHover: "hover:border-indigo-500/50",
+      iconBox: "bg-indigo-500/10 border-indigo-500/20 text-indigo-400",
+      Icon: Code2,
+    },
+    palette: {
+      cardHover: "hover:border-cyan-500/50",
+      iconBox: "bg-cyan-500/10 border-cyan-500/20 text-cyan-400",
+      Icon: Palette,
+    },
+    database: {
+      cardHover: "hover:border-emerald-500/50",
+      iconBox: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400",
+      Icon: Database,
+    },
+  };
+
+  const featured = projects.filter((p) => p.featured).slice(0, 3);
+  const featuredProjects = featured.length > 0 ? featured : projects.slice(0, 3);
+  const latestPosts = blogs.slice(0, 3);
+
+  const fullName = profile?.full_name || "Nafijur Rahman Sadi";
+  const headline = profile?.headline || "Full-Stack & UI Engineer";
+  const location = profile?.location || "Dhaka, Bangladesh (UTC+6)";
+  const availability =
+    profile?.availability || "Available for freelance & full-time roles";
+  const email = profile?.email || "nafijurrahmansadi04@gmail.com";
+  const bio =
+    profile?.bio ||
+    "I architect high-performance web applications, intuitive design systems, and resilient backend APIs using Django, React, Next.js, and modern SQL databases.";
+
+  const frontendSkills = profile?.skills?.Frontend || [
+    "React 19",
+    "Next.js (App Router)",
+    "Tailwind CSS",
+    "Framer Motion",
+  ];
+  const backendSkills = profile?.skills?.Backend || [
+    "Django REST",
+    "PostgreSQL",
+    "Oracle SQL",
+  ];
+  const toolsSkills = profile?.skills?.["Database & Tools"] ||
+    profile?.skills?.Tools || ["Figma", "Git & GitHub Actions", "Vercel"];
+
+  const coreStack = [...frontendSkills.slice(0, 3), ...backendSkills.slice(0, 3)];
+  const isOpenToWork = !availability.toLowerCase().includes("unavailable");
 
   return (
     <div className="animate-fade-in">
@@ -33,7 +126,7 @@ export default function HomePage() {
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-xs font-mono text-emerald-400">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                Available for freelance &amp; full-time roles
+                {availability}
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
@@ -45,8 +138,7 @@ export default function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-slate-400 max-w-2xl leading-relaxed">
-                I architect high-performance web applications, intuitive design
-                systems, and resilient backend APIs using Django, React, Next.js, and modern SQL databases.
+                {bio}
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -110,44 +202,46 @@ export default function HomePage() {
                   <div className="pl-4">
                     name:{" "}
                     <span className="text-emerald-300">
-                      &apos;Nafijur Rahman Sadi&apos;
+                      &apos;{fullName}&apos;
                     </span>
                     ,
                   </div>
                   <div className="pl-4">
                     role:{" "}
                     <span className="text-emerald-300">
-                      &apos;Full-Stack &amp; UI Engineer&apos;
+                      &apos;{headline}&apos;
                     </span>
                     ,
                   </div>
                   <div className="pl-4">
                     location:{" "}
                     <span className="text-emerald-300">
-                      &apos;Dhaka, Bangladesh (UTC+6)&apos;
+                      &apos;{location}&apos;
                     </span>
                     ,
                   </div>
                   <div className="pl-4">coreStack: [</div>
                   <div className="pl-8 text-amber-300">
-                    &apos;Django&apos;, &apos;React&apos;,
-                    &apos;Next.js&apos;,
-                  </div>
-                  <div className="pl-8 text-amber-300">
-                    &apos;Tailwind CSS&apos;, &apos;Node.js&apos;,
-                    &apos;PostgreSQL&apos;
+                    {coreStack.map((item, idx) => (
+                      <span key={item}>
+                        &apos;{item}&apos;{idx < coreStack.length - 1 ? ", " : ""}
+                      </span>
+                    ))}
                   </div>
                   <div className="pl-4">],</div>
                   <div className="pl-4">
                     shippedProjects:{" "}
-                    <span className="text-purple-400">12</span>,
+                    <span className="text-purple-400">{projects.length}</span>,
                   </div>
                   <div className="pl-4">
                     publishedArticles:{" "}
-                    <span className="text-purple-400">10</span>,
+                    <span className="text-purple-400">{blogs.length}</span>,
                   </div>
                   <div className="pl-4">
-                    openToWork: <span className="text-cyan-400">true</span>
+                    openToWork:{" "}
+                    <span className="text-cyan-400">
+                      {isOpenToWork ? "true" : "false"}
+                    </span>
                   </div>
                   <div>{"};"}</div>
                   <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
@@ -187,14 +281,15 @@ export default function HomePage() {
               </p>
               <p className="text-slate-400 leading-relaxed text-sm">
                 Whether designing a component library from scratch in Figma,
-                optimizing relational database queries, or deploying end-to-end applications, I prioritize clarity, performance, and
-                developer experience.
+                optimizing relational database queries, or deploying end-to-end
+                applications, I prioritize clarity, performance, and developer
+                experience.
               </p>
 
               <div className="grid grid-cols-3 gap-4 pt-2">
                 <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
                   <div className="text-2xl sm:text-3xl font-extrabold text-indigo-400">
-                    12+
+                    {projects.length}+
                   </div>
                   <div className="text-xs text-slate-400 mt-1 font-medium">
                     Completed Projects
@@ -202,7 +297,7 @@ export default function HomePage() {
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
                   <div className="text-2xl sm:text-3xl font-extrabold text-cyan-400">
-                    10+
+                    {blogs.length}+
                   </div>
                   <div className="text-xs text-slate-400 mt-1 font-medium">
                     Technical Articles
@@ -226,12 +321,7 @@ export default function HomePage() {
                   Engineering
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  {[
-                    "React 19",
-                    "Next.js (App Router)",
-                    "Tailwind CSS",
-                    "Framer Motion",
-                  ].map((item) => (
+                  {frontendSkills.map((item) => (
                     <span
                       key={item}
                       className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-medium text-slate-200"
@@ -248,11 +338,7 @@ export default function HomePage() {
                   Databases
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  {[
-                    "Django REST",
-                    "PostgreSQL",
-                    "Oracle SQL",
-                  ].map((item) => (
+                  {backendSkills.map((item) => (
                     <span
                       key={item}
                       className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-medium text-slate-200"
@@ -269,11 +355,7 @@ export default function HomePage() {
                   DevOps Tools
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  {[
-                    "Figma",
-                    "Git & GitHub Actions",
-                    "Vercel",
-                  ].map((item) => (
+                  {toolsSkills.map((item) => (
                     <span
                       key={item}
                       className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-medium text-slate-200"
@@ -305,7 +387,7 @@ export default function HomePage() {
               href="/projects"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-700/80 text-sm font-semibold transition-all self-start sm:self-auto"
             >
-              <span>View All 12 Projects</span>
+              <span>View All {projects.length} Projects</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -314,7 +396,7 @@ export default function HomePage() {
             {featuredProjects.map((project) => (
               <Link
                 key={project.id}
-                href={`/projects/${slugify(project.title)}`}
+                href={`/projects/${project.slug}`}
                 className="group rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 shadow-lg shadow-black/30 cursor-pointer"
               >
                 <div
@@ -330,7 +412,7 @@ export default function HomePage() {
                       <span className="w-2 h-2 rounded-full bg-emerald-400" />
                     </div>
                     <span className="text-[10px] font-mono text-slate-300 truncate max-w-[170px]">
-                      app.nrs.dev/{slugify(project.title)}
+                      app.nrs.dev/{project.slug}
                     </span>
                   </div>
                 </div>
@@ -347,7 +429,7 @@ export default function HomePage() {
 
                   <div className="space-y-4">
                     <div className="flex flex-wrap gap-1.5">
-                      {project.tags.map((tag) => (
+                      {project.tags?.map((tag) => (
                         <span
                           key={tag}
                           className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300"
@@ -385,62 +467,34 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-            <div className="p-7 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/50 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-5">
-                <Code2 className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2.5">
-                Full-Stack Web Development
-              </h3>
-              <p className="text-slate-400 text-sm leading-relaxed mb-4">
-                Production-grade SaaS platforms, dashboards, and web
-                applications built with Next.js, React with SEO
-                and speed baked in.
-              </p>
-              <ul className="space-y-2 text-xs font-mono text-slate-300">
-                <li>→ SSR &amp; Edge Rendering</li>
-                <li>→ Role-Based Auth &amp; Security</li>
-                <li>→ Payment &amp; Webhook Flows</li>
-              </ul>
-            </div>
+            {services.map((service) => {
+              const theme = serviceThemes[service.icon] || serviceThemes.code;
+              const IconComponent = theme.Icon;
 
-            <div className="p-7 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/50 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-5">
-                <Palette className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2.5">
-                UI/UX &amp; Design Systems
-              </h3>
-              <p className="text-slate-400 text-sm leading-relaxed mb-4">
-                Accessible, responsive component libraries and interactive
-                prototypes designed in Figma and translated cleanly into
-                Tailwind CSS code.
-              </p>
-              <ul className="space-y-2 text-xs font-mono text-slate-300">
-                <li>→ Figma Wireframes &amp; Tokens</li>
-                <li>→ WCAG Accessibility Compliance</li>
-                <li>→ Micro-Interactions &amp; Motion</li>
-              </ul>
-            </div>
-
-            <div className="p-7 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/50 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-5">
-                <Database className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2.5">
-                API &amp; Database Architecture
-              </h3>
-              <p className="text-slate-400 text-sm leading-relaxed mb-4">
-                Scalable RESTful and GraphQL APIs paired with normalized
-                relational schemas, indexing strategies, and automated CI/CD
-                pipelines.
-              </p>
-              <ul className="space-y-2 text-xs font-mono text-slate-300">
-                <li>→ PostgreSQL &amp; Oracle Modeling</li>
-                <li>→ Node.js &amp; Django REST APIs</li>
-                <li>→ Dockerized Cloud Deployment</li>
-              </ul>
-            </div>
+              return (
+                <div
+                  key={service.id}
+                  className={`p-7 rounded-2xl bg-slate-900/80 border border-slate-800 ${theme.cardHover} transition-all group`}
+                >
+                  <div
+                    className={`w-12 h-12 rounded-xl border flex items-center justify-center mb-5 ${theme.iconBox}`}
+                  >
+                    <IconComponent className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-xl font-bold text-white mb-2.5">
+                    {service.title}
+                  </h3>
+                  <p className="text-slate-400 text-sm leading-relaxed mb-4">
+                    {service.description}
+                  </p>
+                  <ul className="space-y-2 text-xs font-mono text-slate-300">
+                    {service.features?.map((feature, idx) => (
+                      <li key={idx}>→ {feature}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -462,7 +516,7 @@ export default function HomePage() {
               href="/blogs"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700/80 text-sm font-semibold transition-all self-start sm:self-auto"
             >
-              <span>Read All 10 Articles</span>
+              <span>Read All {blogs.length} Articles</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -471,7 +525,7 @@ export default function HomePage() {
             {latestPosts.map((post) => (
               <Link
                 key={post.id}
-                href={`blogs/${slugify(post.title)}`}
+                href={`/blogs/${post.slug}`}
                 className="group rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/50 p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg shadow-black/30"
               >
                 <div className="space-y-3">
@@ -531,9 +585,12 @@ export default function HomePage() {
                       </div>
                       <div className="font-mono text-slate-200">
                         <a
-                          href="https://mail.google.com/mail/?view=cm&fs=1&to=nafijurrahmansadi04@gmail.com"
-                          target="_blank" className="hover:text-white">
-                          nafijurrahmansadi04@gmail.com
+                          href={`https://mail.google.com/mail/?view=cm&fs=1&to=${email}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:text-white"
+                        >
+                          {email}
                         </a>
                       </div>
                     </div>
@@ -548,7 +605,7 @@ export default function HomePage() {
                         Location &amp; Availability
                       </div>
                       <div className="text-slate-200">
-                        Dhaka, Bangladesh • Remote Worldwide
+                        {location} • Remote Worldwide
                       </div>
                     </div>
                   </div>

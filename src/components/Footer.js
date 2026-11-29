@@ -107,7 +107,7 @@ export default function Footer() {
                                 <Briefcase className="w-4 h-4" />
                             </a>
                             <a
-                                href="https://x.com"
+                                href="https://www.facebook.com/nafijur.rahman.sadi/"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="X / Globe"
