@@ -273,17 +273,19 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-6 space-y-6">
               <p className="text-slate-300 leading-relaxed text-base">
-                I&apos;m a software engineer focused on bridging the gap between
-                expressive user interfaces and robust backend systems. Over the
-                past several years, I have helped startups and businesses
-                transform complex requirements into fast, accessible, and
-                maintainable web applications.
+                I&apos;m a Computer Science &amp; Engineering undergraduate at
+                International Standard University (ISU) and a full-stack web
+                developer focused on building scalable applications with Python,
+                Django REST Framework, React, Next.js, and TypeScript. Based in
+                Dhaka, Bangladesh, I specialize in bridging clean API
+                architecture with responsive, user-focused interfaces.
               </p>
               <p className="text-slate-400 leading-relaxed text-sm">
-                Whether designing a component library from scratch in Figma,
-                optimizing relational database queries, or deploying end-to-end
-                applications, I prioritize clarity, performance, and developer
-                experience.
+                Whether designing normalized relational schemas in Oracle SQL
+                and PostgreSQL, crafting full-stack CRUD platforms in a Linux
+                environment, or deploying decoupled systems on Vercel and
+                PythonAnywhere, I prioritize clean code, performance, and
+                real-world usability.
               </p>
 
               <div className="grid grid-cols-3 gap-4 pt-2">
